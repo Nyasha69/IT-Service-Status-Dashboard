@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>Settings — Uptime Monitor</title>
+    <meta name="description" content="Uptime Monitor polling and display settings">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/manifest.json">
+</head>
+
+<body data-page="settings" class="admin-layout settings-page">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading…</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-app">
+        <div class="admin-wrapper" id="admin-wrapper">
+
+            <!-- Header -->
+            <header class="admin-header">
+                <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+                    <div class="container-fluid">
+                        <a class="navbar-brand d-flex align-items-center" href="./index.html">
+                            <img src="/assets/images/logo.svg" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
+                            <span class="h4 mb-0 fw-bold text-primary-emphasis">Uptime Monitor</span>
+                        </a>
+                        <button class="hamburger-menu" type="button" data-sidebar-toggle aria-label="Toggle sidebar">
+                            <i class="bi bi-list"></i>
+                        </button>
+                        <div class="flex-grow-1"></div>
+                        <div class="navbar-nav flex-row align-items-center gap-2">
+                            <div x-data x-show="$store.monitor.sites.length">
+                                <span class="badge rounded-pill fs-6 px-3 py-2"
+                                      :class="'bg-' + $store.monitor.headerBs + ($store.monitor.headerBs === 'warning' ? ' text-dark' : '')">
+                                    <span x-text="$store.monitor.headerLabel"></span>
+                                </span>
+                            </div>
+                            <div x-data>
+                                <button class="btn btn-outline-secondary" type="button" data-theme-toggle
+                                        data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle theme"
+                                        aria-label="Toggle theme">
+                                    <i class="bi bi-sun-fill" x-show="$store.theme.current === 'light'"></i>
+                                    <i class="bi bi-moon-fill" x-show="$store.theme.current === 'dark'"></i>
+                                </button>
+                            </div>
+                            <button class="btn btn-outline-secondary d-none d-lg-inline-block"
+                                    type="button" data-fullscreen-toggle
+                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle fullscreen"
+                                    aria-label="Toggle fullscreen">
+                                <i class="bi bi-arrows-fullscreen icon-hover"></i>
+                            </button>
+                        </div>
+                    </div>
+                </nav>
+            </header>
+
+            <!-- Sidebar -->
+            <aside class="admin-sidebar" id="admin-sidebar">
+                <div class="sidebar-content">
+                    <nav class="sidebar-nav">
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="./index.html">
+                                    <i class="bi bi-activity"></i>
+                                    <span>Overview</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="./sites.html">
+                                    <i class="bi bi-hdd-network"></i>
+                                    <span>Manage Sites</span>
+                                </a>
+                            </li>
+                            <li class="nav-item mt-3">
+                                <small class="text-muted px-3 text-uppercase fw-bold">System</small>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link active" href="./settings.html">
+                                    <i class="bi bi-gear"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </aside>
+
+            <div class="sidebar-backdrop" aria-hidden="true"></div>
+
+            <!-- Main Content -->
+            <main id="main-content" class="admin-main">
+                <div class="container-fluid p-4" x-data="settingsComponent">
+                    <div class="alert alert-warning" x-data x-show="$store.monitor.storageWarning" x-cloak>Browser storage is unavailable. Changes may not survive a reload.</div>
+
+                    <!-- Page Header -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                        <div>
+                            <h1 class="h3 mb-0">Monitor Settings</h1>
+                            <p class="text-muted mb-0">Configure polling interval, display preferences, and stored monitor data</p>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary" @click="resetSettings()">
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Defaults
+                            </button>
+                            <button type="button" class="btn btn-primary" @click="saveSettings()">
+                                <i class="bi bi-check-lg me-1"></i>Save Changes
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Polling & Display -->
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h2 class="h5 card-title mb-0">
+                                        <i class="bi bi-clock me-2 text-primary"></i>Polling &amp; Display
+                                    </h2>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold" for="pollIntervalSelect">Auto-Refresh Interval</label>
+                                        <select id="pollIntervalSelect" class="form-select" x-model.number="settings.pollIntervalMs">
+                                            <option value="120000">Every 2 minutes</option>
+                                            <option value="300000">Every 5 minutes (Default)</option>
+                                        </select>
+                                        <div class="form-text">How often the dashboard pulls fresh status from all endpoints.</div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold" for="themeSelect">Color Theme</label>
+                                        <select id="themeSelect" class="form-select" x-model="$store.theme.current" @change="applyTheme($event.target.value)">
+                                            <option value="light">Light</option>
+                                            <option value="dark">Dark</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="incidentBannerSwitch"
+                                               x-model="settings.showIncidentBanner">
+                                        <label class="form-check-label" for="incidentBannerSwitch">
+                                            Show Active Service Advisories banner on Overview
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Data & Backup -->
+                        <div class="col-lg-6">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h2 class="h5 card-title mb-0">
+                                        <i class="bi bi-hdd me-2 text-primary"></i>Data &amp; Backup
+                                    </h2>
+                                </div>
+                                <div class="card-body d-flex flex-column gap-3">
+                                    <div>
+                                        <p class="text-muted small mb-2">
+                                            Export your current list of monitored sites and recent check history as JSON.
+                                        </p>
+                                        <button type="button" class="btn btn-outline-primary" @click="exportConfig()">
+                                            <i class="bi bi-download me-2"></i>Export Monitor Config (JSON)
+                                        </button>
+                                    </div>
+                                    <hr class="my-1">
+                                    <div>
+                                        <p class="text-muted small mb-2">
+                                            Clear locally recorded check history bars without removing your sites.
+                                        </p>
+                                        <button type="button" class="btn btn-outline-warning me-2" @click="clearChecks()">
+                                            <i class="bi bi-trash me-1"></i>Clear Check History
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" @click="restoreDefaultSites()">
+                                            <i class="bi bi-arrow-counterclockwise me-1"></i>Restore Default Sites
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+
+            <footer class="admin-footer">
+                <div class="container-fluid">
+                    <p class="mb-0 text-muted">Uptime Monitor &mdash; built on Metis &amp; Bootstrap 5</p>
+                </div>
+            </footer>
+
+        </div>
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+        <div id="toast-container"></div>
+    </div>
+
+    <script type="module" src="./scripts/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+// ==========================================================================
+// Bootstrap Icons subset — only the icons actually referenced in this project.
+//
+// GENERATED FILE — do not edit by hand. Run `npm run icons` after adding an
+// icon to any page, or the class will exist while the glyph renders as nothing.
+// ==========================================================================
+
+$bi-font-path: '~bootstrap-icons/font/fonts' !default;
+
+@font-face {
+  font-display: block;
+  font-family: 'bootstrap-icons';
+  src: url('#{$bi-font-path}/bootstrap-icons.woff2') format('woff2'),
+       url('#{$bi-font-path}/bootstrap-icons.woff') format('woff');
+}
+
+.bi::before,
+[class^='bi-']::before,
+[class*=' bi-']::before {
+  display: inline-block;
+  font-family: bootstrap-icons !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.bi-activity::before { content: "\f66b"; }
+.bi-arrow-clockwise::before { content: "\f116"; }
+.bi-arrow-counterclockwise::before { content: "\f117"; }
+.bi-arrow-down::before { content: "\f128"; }
+.bi-arrow-left::before { content: "\f12f"; }
+.bi-arrow-up::before { content: "\f148"; }
+.bi-arrows-fullscreen::before { content: "\f14d"; }
+.bi-award::before { content: "\f154"; }
+.bi-bag-check::before { content: "\f171"; }
+.bi-bell::before { content: "\f18a"; }
+.bi-bookmark::before { content: "\f1a2"; }
+.bi-box-arrow-up-right::before { content: "\f1c5"; }
+.bi-calendar::before { content: "\f1f6"; }
+.bi-check::before { content: "\f26e"; }
+.bi-check-circle::before { content: "\f26b"; }
+.bi-check-circle-fill::before { content: "\f26a"; }
+.bi-check-lg::before { content: "\f633"; }
+.bi-clipboard::before { content: "\f290"; }
+.bi-clock::before { content: "\f293"; }
+.bi-clock-history::before { content: "\f292"; }
+.bi-dash-circle::before { content: "\f2e6"; }
+.bi-download::before { content: "\f30a"; }
+.bi-envelope::before { content: "\f32f"; }
+.bi-exclamation-circle::before { content: "\f333"; }
+.bi-exclamation-triangle::before { content: "\f33b"; }
+.bi-exclamation-triangle-fill::before { content: "\f33a"; }
+.bi-eye::before { content: "\f341"; }
+.bi-eye-slash::before { content: "\f340"; }
+.bi-file-text::before { content: "\f3b9"; }
+.bi-flag-fill::before { content: "\f3cb"; }
+.bi-folder::before { content: "\f3d7"; }
+.bi-funnel::before { content: "\f3e1"; }
+.bi-gear::before { content: "\f3e5"; }
+.bi-geo-alt::before { content: "\f3e8"; }
+.bi-graph-up::before { content: "\f3f2"; }
+.bi-grid::before { content: "\f3fc"; }
+.bi-hdd::before { content: "\f412"; }
+.bi-hdd-network::before { content: "\f40d"; }
+.bi-heart::before { content: "\f417"; }
+.bi-hourglass-split::before { content: "\f41f"; }
+.bi-house::before { content: "\f425"; }
+.bi-image::before { content: "\f42a"; }
+.bi-info-circle::before { content: "\f431"; }
+.bi-info-circle-fill::before { content: "\f430"; }
+.bi-link::before { content: "\f471"; }
+.bi-list::before { content: "\f479"; }
+.bi-list-ul::before { content: "\f478"; }
+.bi-lock::before { content: "\f47b"; }
+.bi-moon-fill::before { content: "\f494"; }
+.bi-pencil::before { content: "\f4cb"; }
+.bi-people::before { content: "\f4d0"; }
+.bi-person::before { content: "\f4e1"; }
+.bi-plus::before { content: "\f4fe"; }
+.bi-plus-circle::before { content: "\f4fa"; }
+.bi-plus-lg::before { content: "\f64d"; }
+.bi-question-circle::before { content: "\f505"; }
+.bi-search::before { content: "\f52a"; }
+.bi-share::before { content: "\f52e"; }
+.bi-shield-check::before { content: "\f52f"; }
+.bi-sort-down::before { content: "\f575"; }
+.bi-speedometer2::before { content: "\f580"; }
+.bi-star::before { content: "\f588"; }
+.bi-sun-fill::before { content: "\f5a1"; }
+.bi-table::before { content: "\f5aa"; }
+.bi-telephone::before { content: "\f5c1"; }
+.bi-tools::before { content: "\f5db"; }
+.bi-trash::before { content: "\f5de"; }
+.bi-unlock::before { content: "\f600"; }
+.bi-upload::before { content: "\f603"; }
+.bi-x::before { content: "\f62a"; }
+.bi-x-circle::before { content: "\f623"; }
+.bi-x-circle-fill::before { content: "\f622"; }

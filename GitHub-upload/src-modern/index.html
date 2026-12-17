@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="description" content="Uptime Monitor — live service status dashboard">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+    <title>Overview — Uptime Monitor</title>
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/manifest.json">
+</head>
+
+<body data-page="monitor-overview" class="admin-layout">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading…</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-app">
+        <div class="admin-wrapper" id="admin-wrapper">
+
+        <!-- ═══════════════ HEADER ═══════════════════════════════════════ -->
+        <header class="admin-header">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+                <div class="container-fluid">
+                    <a class="navbar-brand d-flex align-items-center" href="./index.html">
+                        <img src="/assets/images/logo.svg" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
+                        <span class="h4 mb-0 fw-bold text-primary-emphasis">Uptime Monitor</span>
+                    </a>
+                    <button class="hamburger-menu" type="button" data-sidebar-toggle aria-label="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="flex-grow-1"></div>
+
+                    <div class="navbar-nav flex-row align-items-center gap-2">
+                        <!-- Live global status pill -->
+                        <div x-data x-show="$store.monitor.sites.length">
+                            <span class="badge rounded-pill fs-6 px-3 py-2"
+                                  :class="'bg-' + $store.monitor.headerBs + ($store.monitor.headerBs === 'warning' ? ' text-dark' : '')">
+                                <i class="bi me-1"
+                                   :class="{
+                                     'bi-check-circle-fill': $store.monitor.allOperational,
+                                     'bi-x-circle-fill':     $store.monitor.outageCount > 0,
+                                     'bi-exclamation-triangle-fill': $store.monitor.degradedCount > 0 && $store.monitor.outageCount === 0,
+                                     'bi-dash-circle': !$store.monitor.hasIssues && !$store.monitor.allOperational
+                                   }"></i>
+                                <span x-text="$store.monitor.headerLabel"></span>
+                            </span>
+                        </div>
+
+                        <!-- Refresh -->
+                        <button class="btn btn-outline-secondary" type="button"
+                                data-bs-toggle="tooltip" title="Refresh now"
+                                aria-label="Refresh now"
+                                x-data @click="$store.monitor.pollAll()"
+                                :disabled="$store.monitor.polling">
+                            <i class="bi icon-hover"
+                               :class="$store.monitor.polling ? 'bi-arrow-clockwise spin' : 'bi-arrow-clockwise'"></i>
+                        </button>
+
+                        <!-- Theme Toggle -->
+                        <div x-data>
+                            <button class="btn btn-outline-secondary" type="button" data-theme-toggle
+                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle theme"
+                                    aria-label="Toggle theme">
+                                <i class="bi bi-sun-fill" x-show="$store.theme.current === 'light'"></i>
+                                <i class="bi bi-moon-fill" x-show="$store.theme.current === 'dark'"></i>
+                            </button>
+                        </div>
+
+                        <!-- Fullscreen -->
+                        <button class="btn btn-outline-secondary d-none d-lg-inline-block"
+                                type="button" data-fullscreen-toggle
+                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle fullscreen"
+                                aria-label="Toggle fullscreen">
+                            <i class="bi bi-arrows-fullscreen icon-hover"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- ═══════════════ SIDEBAR ══════════════════════════════════════ -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="sidebar-content">
+                <nav class="sidebar-nav">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="./index.html">
+                                <i class="bi bi-activity"></i>
+                                <span>Overview</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="./sites.html">
+                                <i class="bi bi-hdd-network"></i>
+                                <span>Manage Sites</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <small class="text-muted px-3 text-uppercase fw-bold">System</small>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="./settings.html">
+                                <i class="bi bi-gear"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- ═══════════════ MAIN ═════════════════════════════════════════ -->
+        <main id="main-content" class="admin-main">
+            <div class="container-fluid p-4">
+
+                <!-- Page Header -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-0">Service Status Overview</h1>
+                        <p class="text-muted mb-0" x-data>
+                            <span x-show="$store.monitor.lastChecked">
+                                Last checked at <strong x-text="$store.monitor.lastChecked"></strong>
+                                &nbsp;&middot;&nbsp; Auto-refreshes every
+                                <span x-text="Math.round(($store.monitor.settings.pollIntervalMs || $store.monitor.defaultPollMs) / 1000)"></span>s
+                            </span>
+                            <span x-show="!$store.monitor.lastChecked">
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                Pulling live status across <span x-text="$store.monitor.totalSites"></span> platforms…
+                            </span>
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2" x-data>
+                        <a href="./sites.html" class="btn btn-primary">
+                            <i class="bi bi-plus-lg me-2"></i>
+                            <span class="d-none d-sm-inline">Add Site</span>
+                        </a>
+                        <button type="button" class="btn btn-outline-secondary"
+                                data-bs-toggle="tooltip" title="Refresh now"
+                                aria-label="Refresh now"
+                                @click="$store.monitor.pollAll()"
+                                :disabled="$store.monitor.polling">
+                            <i class="bi icon-hover" :class="$store.monitor.polling ? 'bi-arrow-clockwise spin' : 'bi-arrow-clockwise'"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ── KPI Cards ──────────────────────────────────────────── -->
+                <div class="alert alert-warning" x-data x-show="$store.monitor.storageWarning" x-cloak>Browser storage is unavailable. Monitoring continues, but changes may not survive a reload.</div>
+                <div class="row g-3 g-lg-4 mb-4" x-data>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card stats-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stats-icon bg-primary bg-opacity-10 text-primary">
+                                            <i class="bi bi-hdd-network"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="h6 mb-0 text-muted">Total Platforms</p>
+                                        <div class="h3 mb-0" x-text="$store.monitor.totalSites || '—'"></div>
+                                        <small class="text-muted">
+                                            <span x-text="$store.monitor.liveApiCount"></span> live feeds
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card stats-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stats-icon bg-success bg-opacity-10 text-success">
+                                            <i class="bi bi-check-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="h6 mb-0 text-muted">Operational</p>
+                                        <div class="h3 mb-0 text-success" x-text="$store.monitor.operationalCount"></div>
+                                        <small class="text-muted">All components up</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card stats-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stats-icon bg-warning bg-opacity-10 text-warning">
+                                            <i class="bi bi-exclamation-triangle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="h6 mb-0 text-muted">Degraded</p>
+                                        <div class="h3 mb-0"
+                                             :class="$store.monitor.degradedCount > 0 ? 'text-warning' : 'text-muted'"
+                                             x-text="$store.monitor.degradedCount"></div>
+                                        <small class="text-muted">Partial / Maintenance</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="card stats-card">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="stats-icon bg-danger bg-opacity-10 text-danger">
+                                            <i class="bi bi-x-circle"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <p class="h6 mb-0 text-muted">Outages</p>
+                                        <div class="h3 mb-0"
+                                             :class="$store.monitor.outageCount > 0 ? 'text-danger' : 'text-muted'"
+                                             x-text="$store.monitor.outageCount"></div>
+                                        <small class="text-muted">Down right now</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Active Incidents Banner ────────────────────────────── -->
+                <div class="row g-4 mb-4" x-data
+                     x-show="$store.monitor.settings.showIncidentBanner !== false && $store.monitor.activeIssues.length > 0">
+                    <div class="col-12">
+                        <div class="card border-start border-4 border-warning">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h2 class="h5 card-title mb-0">
+                                    <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                                    Active Service Advisories
+                                </h2>
+                                <span class="badge bg-warning text-dark rounded-pill"
+                                      x-text="$store.monitor.activeIssues.length + ' affected'"></span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="list-group list-group-flush">
+                                    <template x-for="issue in $store.monitor.activeIssues" :key="issue.id">
+                                        <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2 py-3">
+                                            <div>
+                                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                    <span class="fw-semibold" x-text="issue.name"></span>
+                                                    <span class="badge rounded-pill"
+                                                          :class="'bg-' + issue.bsClass + (issue.bsClass === 'warning' ? ' text-dark' : '')"
+                                                          x-text="issue.label"></span>
+                                                    <span class="text-muted small" x-text="issue.description"></span>
+                                                </div>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    <template x-for="inc in issue.incidents" :key="inc.name">
+                                                        <span class="badge bg-danger bg-opacity-10 text-danger">
+                                                            <i class="bi bi-flag-fill me-1"></i>
+                                                            <span x-text="inc.name + ' (' + inc.status + ')'"></span>
+                                                        </span>
+                                                    </template>
+                                                    <template x-for="comp in issue.affectedComponents" :key="comp.name">
+                                                        <span class="badge bg-warning bg-opacity-10 text-warning-emphasis">
+                                                            <span x-text="comp.name + ': ' + comp.status.replace(/_/g, ' ')"></span>
+                                                        </span>
+                                                    </template>
+                                                </div>
+                                            </div>
+                                            <a :href="issue.statusPage" target="_blank" rel="noopener noreferrer"
+                                               class="btn btn-sm btn-outline-secondary flex-shrink-0">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>Status Page
+                                            </a>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Filter & Search Toolbar ────────────────────────────── -->
+                <div class="card mb-4" x-data>
+                    <div class="card-body py-3">
+                        <div class="row g-3 align-items-center">
+                            <!-- Search -->
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+                                    <input type="search"
+                                           class="form-control"
+                                           placeholder="Filter platforms (e.g. Denticon, Zoom, Slack)…"
+                                           x-model="$store.monitor.searchQuery"
+                                           data-search-input
+                                           aria-label="Filter platforms">
+                                </div>
+                            </div>
+
+                            <!-- Status Pills -->
+                            <div class="col-md-5">
+                                <div class="btn-group flex-wrap" role="group" aria-label="Filter by status">
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.filterState === 'all' ? 'btn-primary' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.filterState = 'all'">
+                                        All (<span x-text="$store.monitor.totalSites"></span>)
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.filterState === 'issues' ? 'btn-warning' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.filterState = 'issues'">
+                                        Issues (<span x-text="$store.monitor.issuesCount"></span>)
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.filterState === 'operational' ? 'btn-success' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.filterState = 'operational'">
+                                        Operational (<span x-text="$store.monitor.operationalCount"></span>)
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.filterState === 'live' ? 'btn-info' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.filterState = 'live'">
+                                        Live Feeds (<span x-text="$store.monitor.liveApiCount"></span>)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Category + View Toggle -->
+                            <div class="col-md-3 d-flex justify-content-md-end gap-2">
+                                <select class="form-select form-select-sm"
+                                        x-model="$store.monitor.filterCategory"
+                                        aria-label="Filter by category">
+                                    <template x-for="cat in $store.monitor.categories" :key="cat">
+                                        <option :value="cat" x-text="cat"></option>
+                                    </template>
+                                </select>
+                                <div class="btn-group flex-shrink-0" role="group" aria-label="View mode">
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.viewMode === 'grid' ? 'btn-primary' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.viewMode = 'grid'"
+                                            title="Card view" aria-label="Card view">
+                                        <i class="bi bi-grid"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm"
+                                            :class="$store.monitor.viewMode === 'table' ? 'btn-primary' : 'btn-outline-secondary'"
+                                            @click="$store.monitor.viewMode = 'table'"
+                                            title="Table view" aria-label="Table view">
+                                        <i class="bi bi-table"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Service Cards Grid ─────────────────────────────────── -->
+                <div class="row g-3 g-lg-4 mb-4" x-data x-show="$store.monitor.viewMode === 'grid'">
+                    <template x-for="site in $store.monitor.filteredSites" :key="site.id">
+                        <div class="col-sm-6 col-xl-4 col-xxl-3">
+                            <div class="card service-card h-100 border-start border-4"
+                                 :class="$store.monitor.borderClass(site.state)">
+                                <div class="card-body d-flex flex-column">
+                                    <!-- Header row -->
+                                    <div class="service-heading">
+                                        <div class="service-identity">
+                                            <h2 class="h6 card-title mb-0" x-text="site.name"></h2>
+                                            <a :href="site.statusPage" target="_blank" rel="noopener noreferrer"
+                                               class="text-muted small text-decoration-none d-inline-block mw-100">
+                                                <i class="bi bi-box-arrow-up-right me-1"></i>
+                                                <span x-text="site.statusPage.replace(/^https?:\/\//,'')"></span>
+                                            </a>
+                                        </div>
+                                        <span class="badge rounded-pill"
+                                              :class="'bg-' + site.bsClass + (site.bsClass === 'warning' ? ' text-dark' : '')">
+                                            <i class="bi me-1"
+                                               :class="{
+                                                 'bi-check-circle-fill': site.state === 'operational',
+                                                 'bi-exclamation-triangle-fill': site.state === 'degraded',
+                                                 'bi-tools': site.state === 'maintenance',
+                                                 'bi-x-circle-fill': site.state === 'outage',
+                                                 'bi-dash-circle': site.state === 'unknown'
+                                               }"></i>
+                                            <span x-text="site.checking ? 'Checking…' : site.label + (site.stale ? ' (stale)' : '')"></span>
+                                        </span>
+                                    </div>
+
+                                    <!-- Live description -->
+                                    <p class="text-muted small mb-2"
+                                       x-show="site.description"
+                                       x-text="site.description"></p>
+
+                                    <!-- Active incident / affected component pills -->
+                                    <div class="d-flex flex-wrap gap-1 mb-2"
+                                         x-show="site.incidents.length > 0 || site.affectedComponents.length > 0">
+                                        <template x-for="inc in site.incidents" :key="inc.name">
+                                            <span class="badge bg-danger bg-opacity-10 text-danger small">
+                                                <i class="bi bi-flag-fill me-1"></i>
+                                                <span x-text="inc.name"></span>
+                                            </span>
+                                        </template>
+                                        <template x-for="comp in site.affectedComponents.slice(0, 2)" :key="comp.name">
+                                            <span class="badge bg-warning bg-opacity-10 text-warning-emphasis small"
+                                                  x-text="comp.name"></span>
+                                        </template>
+                                    </div>
+
+                                    <!-- Metrics row -->
+                                    <div class="service-metrics mb-2 mt-auto pt-2">
+                                        <div>
+                                            <small class="text-muted d-block">Response</small>
+                                            <span class="fw-semibold small"
+                                                  x-text="site.latencyMs !== null ? site.latencyMs + ' ms' : '—'"></span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Components</small>
+                                            <span class="fw-semibold small"
+                                                  x-text="site.componentsTotal > 0 ? site.componentsOperational + '/' + site.componentsTotal : '—'"></span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Health</small>
+                                            <span class="fw-semibold small"
+                                                  :class="{
+                                                    'text-success': $store.monitor.healthPct(site) >= 99,
+                                                    'text-warning': $store.monitor.healthPct(site) >= 80 && $store.monitor.healthPct(site) < 99,
+                                                    'text-danger':  $store.monitor.healthPct(site) !== null && $store.monitor.healthPct(site) < 80
+                                                  }"
+                                                  x-text="$store.monitor.healthPct(site) !== null ? $store.monitor.healthPct(site) + '%' : '—'"></span>
+                                        </div>
+                                        <div>
+                                            <small class="text-muted d-block">Feed</small>
+                                            <span class="badge rounded-pill small"
+                                                  :class="$store.monitor.isLiveFeed(site.method) ? 'bg-primary bg-opacity-10 text-primary' : 'bg-secondary bg-opacity-10 text-secondary'"
+                                                  x-text="$store.monitor.methodLabel(site.method)">
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Recent live check bars -->
+                                    <div class="d-flex mt-1 align-items-end" style="height:18px; gap:2px;">
+                                        <template x-for="(slot, i) in $store.monitor.checkSlots(site.id)" :key="i">
+                                            <div class="flex-fill rounded-1"
+                                                 :style="'height:' + (slot === null ? '30' : (slot.state === 'operational' ? '100' : slot.state === 'outage' ? '100' : '65')) + '%; min-width:2px;'"
+                                                 :class="{
+                                                   'bg-success':  slot !== null && slot.state === 'operational',
+                                                   'bg-danger':   slot !== null && slot.state === 'outage',
+                                                   'bg-warning':  slot !== null && (slot.state === 'degraded' || slot.state === 'maintenance'),
+                                                   'bg-secondary bg-opacity-25': slot === null
+                                                 }"
+                                                 :title="slot ? slot.time + ' — ' + slot.state + (slot.compTotal ? ' (' + slot.compOp + '/' + slot.compTotal + ' up)' : '') : 'Pending check'">
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- Empty filter state -->
+                    <div class="col-12" x-show="$store.monitor.filteredSites.length === 0">
+                        <div class="card">
+                            <div class="card-body text-center py-5">
+                                <i class="bi bi-funnel display-5 text-muted mb-2 d-block"></i>
+                                <h3 class="h5">No matching platforms</h3>
+                                <p class="text-muted mb-3">Try clearing your search or status filter.</p>
+                                <button type="button" class="btn btn-outline-primary btn-sm"
+                                        @click="$store.monitor.searchQuery = ''; $store.monitor.filterState = 'all'; $store.monitor.filterCategory = 'All';">
+                                    Reset Filters
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Charts Row ─────────────────────────────────────────── -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h2 class="h5 card-title mb-0">Platform Health Summary</h2>
+                            </div>
+                            <div class="card-body">
+                                <div id="uptimeRadialChart" style="min-height:280px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h2 class="h5 card-title mb-0">Current Status</h2>
+                            </div>
+                            <div class="card-body d-flex flex-column justify-content-center">
+                                <div id="statusDonutChart" style="min-height:260px;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5">
+                        <div class="card h-100">
+                            <div class="card-header">
+                                <h2 class="h5 card-title mb-0">Slowest Upstream Endpoints (ms)</h2>
+                            </div>
+                            <div class="card-body">
+                                <div id="latencyBarChart" style="min-height:240px;"></div>
+                                <p class="text-muted small mt-2 mb-0">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Top 10 slowest responses across all monitored endpoints.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── Full Status Table (always visible in table view, or below charts) ── -->
+                <div class="row g-4" x-data>
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h2 class="h5 card-title mb-0">
+                                    All Platforms
+                                    <span class="badge bg-secondary bg-opacity-10 text-secondary ms-2"
+                                          x-text="$store.monitor.filteredSites.length"></span>
+                                </h2>
+                                <a href="./sites.html" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>Manage Sites
+                                </a>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Platform</th>
+                                                <th>Category</th>
+                                                <th>Status</th>
+                                                <th>Live Status / Message</th>
+                                                <th>Components</th>
+                                                <th>Response</th>
+                                                <th>Health</th>
+                                                <th>Feed</th>
+                                                <th>Checked</th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <template x-for="site in $store.monitor.filteredSites" :key="'tbl-' + site.id">
+                                                <tr>
+                                                    <td class="fw-semibold" x-text="site.name"></td>
+                                                    <td class="text-muted small" x-text="site.category || 'Custom'"></td>
+                                                    <td>
+                                                        <span class="badge"
+                                                              :class="'bg-' + site.bsClass + (site.bsClass === 'warning' ? ' text-dark' : '')">
+                                                            <span x-text="site.checking ? 'Checking…' : site.label + (site.stale ? ' (stale)' : '')"></span>
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-muted small">
+                                                        <div x-text="site.description || '—'"></div>
+                                                        <div class="text-warning-emphasis"
+                                                             x-show="site.affectedComponents.length > 0"
+                                                             x-text="'Affected: ' + site.affectedComponents.map(c => c.name).join(', ')"></div>
+                                                    </td>
+                                                    <td class="small" x-text="site.componentsTotal > 0 ? site.componentsOperational + ' / ' + site.componentsTotal : '—'"></td>
+                                                    <td x-text="site.latencyMs !== null ? site.latencyMs + ' ms' : '—'"></td>
+                                                    <td>
+                                                        <span x-show="$store.monitor.healthPct(site) !== null"
+                                                              x-text="$store.monitor.healthPct(site) + '%'"
+                                                              :class="{
+                                                                'text-success fw-semibold': $store.monitor.healthPct(site) >= 99,
+                                                                'text-warning fw-semibold': $store.monitor.healthPct(site) >= 80 && $store.monitor.healthPct(site) < 99,
+                                                                'text-danger fw-semibold':  $store.monitor.healthPct(site) < 80,
+                                                              }"></span>
+                                                        <span x-show="$store.monitor.healthPct(site) === null" class="text-muted">—</span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="badge rounded-pill small"
+                                                              :class="$store.monitor.isLiveFeed(site.method) ? 'bg-primary bg-opacity-10 text-primary' : 'bg-secondary bg-opacity-10 text-secondary'"
+                                                              x-text="$store.monitor.methodLabel(site.method)">
+                                                        </span>
+                                                    </td>
+                                                    <td class="text-muted small" x-text="site.lastChecked || '—'"></td>
+                                                    <td>
+                                                        <a :href="site.statusPage" target="_blank" rel="noopener noreferrer"
+                                                           class="btn btn-sm btn-outline-secondary" aria-label="Open status page">
+                                                            <i class="bi bi-box-arrow-up-right"></i>
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            </template>
+                                            <tr x-show="$store.monitor.filteredSites.length === 0">
+                                                <td colspan="10" class="text-center text-muted py-4">No matching platforms.</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="admin-footer">
+            <div class="container-fluid">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-0 text-muted">Uptime Monitor &mdash; built on Metis &amp; Bootstrap 5</p>
+                    </div>
+                    <div class="col-md-6 text-md-end" x-data>
+                        <p class="mb-0 text-muted">
+                            <span x-show="$store.monitor.polling">
+                                <span class="spinner-border spinner-border-sm me-1" role="status"></span>
+                                Pulling live status…
+                            </span>
+                            <span x-show="!$store.monitor.polling && $store.monitor.lastChecked">
+                                <span x-text="$store.monitor.liveApiCount"></span>
+                                of <span x-text="$store.monitor.totalSites"></span> via live upstream data
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        </div><!-- /.admin-wrapper -->
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+        <div id="toast-container"></div>
+    </div>
+
+    <style>
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 1s linear infinite; display: inline-block; }
+    </style>
+
+    <script type="module" src="./scripts/main.js"></script>
+</body>
+</html>

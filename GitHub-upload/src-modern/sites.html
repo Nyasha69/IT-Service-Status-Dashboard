@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <meta name="description" content="Manage monitored sites — Uptime Monitor">
+    <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+    <link rel="icon" type="image/png" href="/assets/icons/favicon.png">
+    <title>Manage Sites — Uptime Monitor</title>
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="/manifest.json">
+</head>
+
+<body data-page="monitor-sites" class="admin-layout">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading…</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-app">
+        <div class="admin-wrapper" id="admin-wrapper">
+
+        <!-- HEADER -->
+        <header class="admin-header">
+            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+                <div class="container-fluid">
+                    <a class="navbar-brand d-flex align-items-center" href="./index.html">
+                        <img src="/assets/images/logo.svg" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
+                        <span class="h4 mb-0 fw-bold text-primary-emphasis">Uptime Monitor</span>
+                    </a>
+                    <button class="hamburger-menu" type="button" data-sidebar-toggle aria-label="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="flex-grow-1"></div>
+                    <div class="navbar-nav flex-row align-items-center gap-2">
+                        <div x-data x-show="$store.monitor.sites.length">
+                            <span class="badge rounded-pill fs-6 px-3 py-2"
+                                  :class="'bg-' + $store.monitor.headerBs + ($store.monitor.headerBs === 'warning' ? ' text-dark' : '')">
+                                <span x-text="$store.monitor.headerLabel"></span>
+                            </span>
+                        </div>
+                        <div x-data>
+                            <button class="btn btn-outline-secondary" type="button" data-theme-toggle
+                                    data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle theme"
+                                    aria-label="Toggle theme">
+                                <i class="bi bi-sun-fill" x-show="$store.theme.current === 'light'"></i>
+                                <i class="bi bi-moon-fill" x-show="$store.theme.current === 'dark'"></i>
+                            </button>
+                        </div>
+                        <button class="btn btn-outline-secondary d-none d-lg-inline-block"
+                                type="button" data-fullscreen-toggle
+                                data-bs-toggle="tooltip" data-bs-placement="bottom" title="Toggle fullscreen"
+                                aria-label="Toggle fullscreen">
+                            <i class="bi bi-arrows-fullscreen icon-hover"></i>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- SIDEBAR -->
+        <aside class="admin-sidebar" id="admin-sidebar">
+            <div class="sidebar-content">
+                <nav class="sidebar-nav">
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link" href="./index.html">
+                                <i class="bi bi-activity"></i>
+                                <span>Overview</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link active" href="./sites.html">
+                                <i class="bi bi-hdd-network"></i>
+                                <span>Manage Sites</span>
+                            </a>
+                        </li>
+                        <li class="nav-item mt-3">
+                            <small class="text-muted px-3 text-uppercase fw-bold">System</small>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="./settings.html">
+                                <i class="bi bi-gear"></i>
+                                <span>Settings</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" aria-hidden="true"></div>
+
+        <!-- MAIN -->
+        <main id="main-content" class="admin-main">
+            <div class="container-fluid p-4">
+                    <div class="alert alert-warning" x-data x-show="$store.monitor.storageWarning" x-cloak>Browser storage is unavailable. Changes may not survive a reload.</div>
+
+                <!-- Page Header -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                    <div>
+                        <h1 class="h3 mb-0">Manage Sites</h1>
+                        <p class="text-muted mb-0">Add or remove websites and status pages to monitor</p>
+                    </div>
+                    <div class="d-flex gap-2" x-data="sitesManager">
+                        <button type="button" class="btn btn-outline-secondary" @click="restoreDefaults()">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>Restore Defaults
+                        </button>
+                    </div>
+                </div>
+
+                <div x-data="sitesManager">
+
+                    <!-- ── Add Site Form ──────────────────────────────── -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h2 class="h5 card-title mb-0">
+                                <i class="bi bi-plus-circle me-2 text-primary"></i>Add New Site
+                            </h2>
+                        </div>
+                        <div class="card-body">
+                            <form @submit.prevent="addSite()">
+                                <div class="row g-3">
+                                    <div class="col-sm-6 col-lg-3">
+                                        <label class="form-label fw-semibold" for="siteNameInput">Service Name <span class="text-danger">*</span></label>
+                                        <input id="siteNameInput"
+                                               type="text"
+                                               class="form-control"
+                                               x-model="newName"
+                                               placeholder="e.g. Cloudflare"
+                                               required>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-2">
+                                        <label class="form-label fw-semibold" for="siteCategoryInput">Category</label>
+                                        <select id="siteCategoryInput" class="form-select" x-model="newCategory">
+                                            <option value="Custom">Custom</option>
+                                            <option value="Dental & Healthcare">Dental &amp; Healthcare</option>
+                                            <option value="Voice & Comms">Voice &amp; Comms</option>
+                                            <option value="Security & IT">Security &amp; IT</option>
+                                            <option value="Productivity & CRM">Productivity &amp; CRM</option>
+                                            <option value="Cloud & Dev">Cloud &amp; Dev</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-3">
+                                        <label class="form-label fw-semibold" for="siteUrlInput">Status / Probe URL <span class="text-danger">*</span></label>
+                                        <input id="siteUrlInput"
+                                               type="url"
+                                               class="form-control"
+                                               x-model="newUrl"
+                                               placeholder="https://www.cloudflarestatus.com/"
+                                               required>
+                                        <div class="form-text">Statuspage sites pull live API data &amp; components.</div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-3">
+                                        <label class="form-label fw-semibold" for="sitePageInput">Status Page URL</label>
+                                        <input id="sitePageInput"
+                                               type="url"
+                                               class="form-control"
+                                               x-model="newStatusPage"
+                                               placeholder="https://status.example.com/ (optional)">
+                                        <div class="form-text">External link shown on cards. Defaults to Probe URL.</div>
+                                    </div>
+                                    <div class="col-sm-6 col-lg-1 d-flex align-items-end">
+                                        <button type="submit" class="btn btn-primary w-100" aria-label="Add Site">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="alert alert-danger mt-3 mb-0 py-2" x-show="formError" x-text="formError"></div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- ── Existing Sites Table ───────────────────────── -->
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h2 class="h5 card-title mb-0">Monitored Sites</h2>
+                            <span class="badge bg-primary rounded-pill" x-text="sites.length + ' site' + (sites.length !== 1 ? 's' : '')"></span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Service</th>
+                                            <th>Status URL</th>
+                                            <th>Current Status</th>
+                                            <th>Components</th>
+                                            <th>Health</th>
+                                            <th>Feed</th>
+                                            <th class="text-end">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template x-for="site in sites" :key="site.id">
+                                            <tr>
+                                                <td class="fw-semibold" x-text="site.name"></td>
+                                                <td>
+                                                    <a :href="site.statusPage" target="_blank" rel="noopener noreferrer"
+                                                       class="text-decoration-none text-muted small"
+                                                       x-text="site.statusPage.replace(/^https?:\/\//,'')"></a>
+                                                </td>
+                                                <td>
+                                                    <span class="badge"
+                                                          :class="'bg-' + site.bsClass + (site.bsClass === 'warning' ? ' text-dark' : '')">
+                                                        <span x-text="site.checking ? 'Checking…' : site.label + (site.stale ? ' (stale)' : '')"></span>
+                                                    </span>
+                                                    <span x-show="site.checking" class="ms-1">
+                                                        <span class="spinner-border spinner-border-sm text-muted"></span>
+                                                    </span>
+                                                </td>
+                                                <td class="small" x-text="site.componentsTotal > 0 ? site.componentsOperational + '/' + site.componentsTotal : '—'"></td>
+                                                <td>
+                                                    <span x-show="$store.monitor.healthPct(site) !== null"
+                                                          x-text="$store.monitor.healthPct(site) + '%'"
+                                                          :class="{
+                                                            'text-success fw-semibold': $store.monitor.healthPct(site) >= 99,
+                                                            'text-warning fw-semibold': $store.monitor.healthPct(site) >= 80 && $store.monitor.healthPct(site) < 99,
+                                                            'text-danger fw-semibold':  $store.monitor.healthPct(site) < 80,
+                                                          }">
+                                                    </span>
+                                                    <span x-show="$store.monitor.healthPct(site) === null" class="text-muted">—</span>
+                                                </td>
+                                                <td>
+                                                    <span class="badge rounded-pill small"
+                                                          :class="(site.method === 'statuspage' || site.method === 'live-parse') ? 'bg-primary bg-opacity-10 text-primary' : 'bg-secondary bg-opacity-10 text-secondary'"
+                                                          x-text="$store.monitor.methodLabel(site.method)"></span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <a :href="site.statusPage" target="_blank" rel="noopener noreferrer"
+                                                       class="btn btn-sm btn-outline-secondary me-1" aria-label="Open status page">
+                                                        <i class="bi bi-box-arrow-up-right"></i>
+                                                    </a>
+                                                    <button class="btn btn-sm btn-outline-danger"
+                                                            @click="confirmDelete(site.id)"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteSiteModal"
+                                                            aria-label="Remove site">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <tr x-show="sites.length === 0">
+                                            <td colspan="7" class="text-center text-muted py-5">
+                                                <i class="bi bi-hdd-network display-6 d-block mb-2"></i>
+                                                No sites configured. Add one above.
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Info Card ──────────────────────────────────── -->
+                    <div class="card mt-4 border-0 bg-primary bg-opacity-10">
+                        <div class="card-body">
+                            <h3 class="h6 text-primary-emphasis mb-2">
+                                <i class="bi bi-info-circle me-2"></i>How live monitoring works
+                            </h3>
+                            <ul class="text-muted small mb-0">
+                                <li><strong>Statuspage Live API:</strong> Any site built on Atlassian Statuspage (e.g. 1Password, Dental Intelligence, Dentally, Denticon, Splashtop, Cloudflare, GitHub, etc.) automatically returns real-time incident status, affected components, and component counts via <code>/api/v2/summary.json</code>.</li>
+                                <li><strong>Live HTML Parsers:</strong> Custom status pages like <strong>3CX</strong> (18 regional WebMeeting &amp; AI checks) and <strong>Five9</strong> (36 regional service checks) are parsed server-side via <code>/api/status-check</code> with no browser CORS restrictions.</li>
+                                <li><strong>Generic URLs:</strong> Any other URL you add is verified via live HTTP status check (<code>2xx/3xx</code> Online, <code>4xx</code> Degraded, <code>5xx</code>/Timeout Outage).</li>
+                                <li>Your custom site list and recent check history are saved in browser <code>localStorage</code>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Delete Confirmation Modal -->
+                    <div class="modal fade" id="deleteSiteModal" tabindex="-1" aria-labelledby="deleteSiteModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <div class="modal-header border-0">
+                                    <h5 class="modal-title text-danger" id="deleteSiteModalLabel">
+                                        <i class="bi bi-exclamation-triangle me-2"></i>Remove site?
+                                    </h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body pt-0">
+                                    <p class="text-muted mb-0">This will remove the site from your monitoring dashboard.</p>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal" @click="deleteSite()">
+                                        <i class="bi bi-trash me-1"></i>Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- /x-data="sitesManager" -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="admin-footer">
+            <div class="container-fluid">
+                <p class="mb-0 text-muted">Uptime Monitor &mdash; built on Metis &amp; Bootstrap 5</p>
+            </div>
+        </footer>
+
+        </div>
+    </div>
+
+    <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
+        <div id="toast-container"></div>
+    </div>
+
+    <script type="module" src="./scripts/main.js"></script>
+</body>
+</html>
